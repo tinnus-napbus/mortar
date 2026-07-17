@@ -7,21 +7,46 @@ Mortar assembles an Urbit desk from local directories and GitHub repositories. I
 Build from source with Go 1.22 or newer:
 
 ```sh
-make build
-./mortar
+make build VERSION=v0.1.0
+./mortar-linux-amd64 --version
 ```
 
-Running Mortar without a command prints its usage. The Makefile produces a statically linked binary by default.
+The Makefile produces a statically linked `mortar-<os>-<arch>` binary using Go's `GOOS` and `GOARCH` names directly. `VERSION` defaults to `dev`. You can cross-compile or override the filename, for example:
+
+```sh
+make build VERSION=v0.1.0 GOOS=linux GOARCH=arm64
+make build VERSION=v0.1.0 OUTPUT=mortar
+```
+
+Running Mortar without a command prints its usage. The command examples below assume the binary is available as `mortar`.
+
+## Releases
+
+Pushing a tag whose name starts with `v` runs the GitHub Actions release workflow. It tests Mortar, cross-compiles Linux and macOS binaries for `amd64` and `arm64`, generates a SHA-256 file for each binary, and attaches all eight files to a GitHub Release. The tag name is embedded as the binary version.
+
+```sh
+git tag -a v0.1.0 -m "Mortar v0.1.0"
+git push origin v0.1.0
+```
+
+The resulting binaries are:
+
+```text
+mortar-linux-amd64
+mortar-linux-arm64
+mortar-darwin-amd64
+mortar-darwin-arm64
+```
 
 `mortar build` reads `mortar.yaml` in the current directory by default. Use another file with `mortar build --config path/to/mortar.yaml`. Paths in the configuration are relative to the configuration file. In contrast, relative `--output` and `--state` command-line overrides are relative to the shell's working directory.
 
 Build the configured output:
 
 ```sh
-./mortar build
+mortar build
 
 # Absolute overrides may be anywhere on the filesystem.
-./mortar build --output /srv/urbit/desks/app --state /var/cache/mortar/app
+mortar build --output /srv/urbit/desks/app --state /var/cache/mortar/app
 ```
 
 `--output` overrides the YAML `output` value for the top-level build. `--state` overrides the default `.mortar` state directory and stores GitHub archives, extracted sources, recursive workspaces, nested caches, and successful-build hash records beneath the selected location. Relative overrides are resolved from the current working directory. The output and state directories must not overlap or contain a local module's source, and the filesystem root itself is rejected as either override. These options do not modify the configured paths in `mortar.yaml`.
@@ -29,18 +54,18 @@ Build the configured output:
 Update branch-pinned GitHub revisions:
 
 ```sh
-./mortar update
-./mortar update --config path/to/mortar.yaml
+mortar update
+mortar update --config path/to/mortar.yaml
 ```
 
-`update` resolves every GitHub module's branch through GitHub's API and replaces or inserts its `revision` field. To update only one module, pass its name: `./mortar update dependency` or `./mortar update dependency --config path/to/mortar.yaml`. All selected branches are resolved before the configuration is updated, so a failed lookup leaves the file unchanged. Blank lines, comments, indentation, field ordering, and file permissions are preserved.
+`update` resolves every GitHub module's branch through GitHub's API and replaces or inserts its `revision` field. To update only one module, pass its name: `mortar update dependency` or `mortar update dependency --config path/to/mortar.yaml`. All selected branches are resolved before the configuration is updated, so a failed lookup leaves the file unchanged. Blank lines, comments, indentation, field ordering, and file permissions are preserved.
 
 Remove unmodified generated outputs:
 
 ```sh
-./mortar clean
-./mortar clean --config path/to/mortar.yaml
-./mortar clean --output /srv/urbit/desks/app --state /var/cache/mortar/app
+mortar clean
+mortar clean --config path/to/mortar.yaml
+mortar clean --output /srv/urbit/desks/app --state /var/cache/mortar/app
 ```
 
 `clean` checks the output against the file hashes saved by its last successful build. Every remaining tracked file must still have its saved SHA-256 hash, and no untracked files may be present. A tracked file that has already been deleted is harmless. Use the same `--output` and `--state` values used for the build when cleaning an overridden build. An already-absent output needs no cleanup. If the output contains a modified or extra file, Mortar leaves it untouched and lists the differences. An existing output without a successful-build record is never removed. State/cache data is retained.
