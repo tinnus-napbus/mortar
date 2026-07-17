@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-repository="mike-cr/mortar"
+repository="tinnus-napbus/mortar"
 install_dir="${MORTAR_INSTALL_DIR:-${HOME:?HOME is not set}/.local/bin}"
 
 fail() {

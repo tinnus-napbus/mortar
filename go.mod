@@ -1,4 +1,4 @@
-module github.com/urbit/mortar
+module github.com/tinnus-napbus/mortar
 
 go 1.22
 

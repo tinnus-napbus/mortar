@@ -9,7 +9,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/urbit/mortar/internal/mortar"
+	"github.com/tinnus-napbus/mortar/internal/mortar"
 )
 
 var version = "dev"
