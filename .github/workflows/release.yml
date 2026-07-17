@@ -65,7 +65,7 @@ jobs:
             GOARCH="${TARGET_ARCH}" \
             OUTPUT="dist/${output}"
           go version -m "dist/${output}"
-          sha256sum "dist/${output}" > "dist/${output}.sha256"
+          (cd dist && sha256sum "${output}" > "${output}.sha256")
 
       - name: Smoke test native Linux binary
         if: matrix.goos == 'linux' && matrix.goarch == 'amd64'

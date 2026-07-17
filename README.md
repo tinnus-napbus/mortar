@@ -2,7 +2,24 @@
 
 Mortar assembles an Urbit desk from local directories and GitHub repositories. It is a single Go CLI and does not invoke or depend on `git`.
 
-## Install and run
+## Install
+
+Install the latest release on Linux or macOS (`amd64` or `arm64`):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/mike-cr/mortar/main/install.sh | sh
+```
+
+This verifies the release's SHA-256 checksum and installs the executable as `~/.local/bin/mortar`. To select another directory:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/mike-cr/mortar/main/install.sh \
+  | MORTAR_INSTALL_DIR=/usr/local/bin sh
+```
+
+Make sure the selected directory is on `PATH`.
+
+### Build from source
 
 Build from source with Go 1.22 or newer:
 
