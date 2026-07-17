@@ -1,0 +1,84 @@
+# Required. The single directory Mortar writes the assembled desk into.
+# This path is relative to this configuration file.
+output: dist
+
+# Module declarations are top-level keys in the form "local <name>" or
+# "github <name>". Module names must be unique.
+local local-app:
+  # Required for local modules. Directory to read source files from, relative
+  # to this configuration file. Use "." for the project directory itself.
+  path: ./app
+
+  # Optional. Treat this directory inside the source as its root. The root is
+  # removed from destination paths. Defaults to the source directory itself.
+  root: desk
+
+  # Optional. Prepend this path when writing this module into the output.
+  # For example, source file app/main.hoon becomes
+  # dist/components/local/app/main.hoon. Defaults to the output root.
+  prefix: components/local
+
+  # Optional. Files or directories to select, relative to root. Directory
+  # entries include all descendants. Single-segment shell patterns such as
+  # "lib/*.hoon" are supported. When omitted, everything is included.
+  include:
+    - app
+    - mar
+    - sur
+
+  # Optional. Files or directories to remove from the selected files,
+  # relative to root. Excludes are applied after includes. Defaults to none.
+  exclude:
+    - app/dev
+
+  # Optional. Used only when two or more modules provide the same final file.
+  # Higher numbers win. If any colliding module omits priority, or the highest
+  # priorities are equal, the build fails and lists the collided files.
+  priority: 100
+
+github upstream-library:
+  # Required for GitHub modules. Repository in "owner/repository" form.
+  repo: urbit/urbit
+
+  # Required. The branch associated with this module. Mortar resolves its head
+  # when revision is missing, and `mortar update` refreshes the revision from
+  # this branch.
+  branch: master
+
+  # Optional. Exact 40- or 64-character commit hash. When present, it pins the
+  # build. When omitted, `mortar build` writes the branch head here before
+  # building. `mortar update` replaces it using the configured branch.
+  revision: 0123456789abcdef0123456789abcdef01234567
+
+  # Optional. If true, build the repository's own Mortar configuration and use
+  # that build output as this module's source. Defaults to false.
+  recursive: true
+
+  # Optional. Configuration file to use for a recursive build, relative to the
+  # repository root. Defaults to "mortar.yaml". This field is only valid when
+  # recursive is true.
+  config: mortar.release.yaml
+
+  # Optional. After a recursive build, root is applied to the nested build
+  # output. For a non-recursive module, it is applied to the repository source.
+  # The root itself is removed from destination paths. Defaults to source root.
+  root: pkg/base-dev
+
+  # Optional. Prepend this path to every selected destination path from this
+  # module. Defaults to the output root.
+  prefix: components/upstream
+
+  # Optional. Files or directories to select relative to root. When omitted,
+  # everything is included.
+  include:
+    - lib
+    - sur
+
+  # Optional. Files or directories to exclude after includes are applied.
+  # Defaults to none.
+  exclude:
+    - lib/experimental.hoon
+
+  # Optional. Higher numbers win final destination-file conflicts. It may be
+  # omitted when this module does not collide with another module.
+  priority: 10
